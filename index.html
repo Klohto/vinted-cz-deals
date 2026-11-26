@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vinted CZ Men's Best Value — Daily Rolling 7-Day Lookbook</title>
+  <meta name="description" content="Daily-updated Vinted CZ Men's Clothing lookbook ranked by favorites within a rolling 7-day window and sorted by price for the best look for the buck." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="masthead">
+    <div class="container masthead-inner">
+      <div class="masthead-copy">
+        <div class="eyebrow">Vinted CZ · Central &amp; Eastern Europe Pool · Rolling 7 Days</div>
+        <h1>Men's Best Look for the Buck</h1>
+        <p id="metaSummary" class="subtitle">Loading today's verified listings…</p>
+      </div>
+      <div class="masthead-actions">
+        <button id="chartToggleBtn" class="ghost-btn" type="button" aria-expanded="false" aria-controls="frontierPanel">
+          Value Chart
+        </button>
+        <button id="themeToggleBtn" class="ghost-btn" type="button" aria-label="Toggle color theme">
+          Dark Mode
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="control-bar" aria-label="Catalog ranking and filters">
+    <div class="container control-stack">
+      <div class="control-row primary-row">
+        <div class="mode-tabs" role="tablist" aria-label="Ranking mode">
+          <button class="mode-tab is-active" data-mode="topfav_price" role="tab" aria-selected="true" type="button">
+            Top-Favorited → Price ↑
+          </button>
+          <button class="mode-tab" data-mode="value" role="tab" aria-selected="false" type="button">
+            Best Value (♥ / 100 Kč)
+          </button>
+          <button class="mode-tab" data-mode="favs" role="tab" aria-selected="false" type="button">
+            Most Favorited
+          </button>
+          <button class="mode-tab" data-mode="price" role="tab" aria-selected="false" type="button">
+            Lowest Price
+          </button>
+          <button class="mode-tab" data-mode="newest" role="tab" aria-selected="false" type="button">
+            Newest
+          </button>
+          <button class="mode-tab" data-mode="saved" role="tab" aria-selected="false" type="button">
+            Saved <span id="savedCount" class="count-pill">0</span>
+          </button>
+        </div>
+
+        <div class="inline-controls">
+          <label id="topNWrap" class="select-field" for="topNSelect">
+            <span>Cap</span>
+            <select id="topNSelect">
+              <option value="20">Top 20 ♥</option>
+              <option value="30" selected>Top 30 ♥</option>
+              <option value="50">Top 50 ♥</option>
+              <option value="999">All verified</option>
+            </select>
+          </label>
+
+          <label class="select-field" for="maxPriceSelect">
+            <span>Budget</span>
+            <select id="maxPriceSelect">
+              <option value="99999" selected>Any price</option>
+              <option value="250">≤ 250 Kč</option>
+              <option value="500">≤ 500 Kč</option>
+              <option value="1000">≤ 1 000 Kč</option>
+              <option value="2000">≤ 2 000 Kč</option>
+            </select>
+          </label>
+
+          <div class="search-field">
+            <input id="searchInput" type="search" placeholder="Brand, item, seller…" aria-label="Filter by brand, title, or seller" />
+          </div>
+        </div>
+      </div>
+
+      <div class="control-row chip-row">
+        <div class="chip-group" id="categoryChips" role="group" aria-label="Category filter"></div>
+        <div class="chip-divider" aria-hidden="true"></div>
+        <div class="chip-group" id="sizeChips" role="group" aria-label="Size filter"></div>
+        <div class="chip-spacer"></div>
+        <button id="paretoToggleBtn" class="frontier-toggle" type="button" aria-pressed="false">
+          ★ Best Value Frontier Only
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container main-content">
+    <section id="frontierPanel" class="frontier-panel is-collapsed" aria-label="Price versus favorites scatter plot">
+      <div class="frontier-header">
+        <div>
+          <h2>Price vs. Favorites — Best Value Frontier</h2>
+          <p class="frontier-caption">
+            Top-left items deliver the highest community interest per crown. Dashed line connects Pareto-optimal steals (no cheaper listing has more favorites).
+          </p>
+        </div>
+        <div class="frontier-legend">
+          <span><i class="dot dot-pareto"></i> Pareto Best Value</span>
+          <span><i class="dot dot-shown"></i> Shown in grid</span>
+          <span><i class="dot dot-other"></i> Other ≤7d items</span>
+        </div>
+      </div>
+      <div class="chart-frame">
+        <svg id="scatterSvg" viewBox="0 0 960 250" role="img" aria-label="Scatter plot of price in CZK versus favorite count"></svg>
+        <div id="chartTooltip" class="chart-tooltip" hidden></div>
+      </div>
+    </section>
+
+    <div class="results-bar">
+      <div id="resultsSummary" class="results-summary">Preparing lookbook…</div>
+      <button id="resetFiltersBtn" class="text-btn" type="button" hidden>Reset filters</button>
+    </div>
+
+    <section id="lookbookGrid" class="lookbook-grid" aria-label="Men's clothing listings"></section>
+
+    <section id="emptyState" class="empty-state" hidden>
+      <h2>No listings match those filters</h2>
+      <p>Try widening the budget cap, switching sizes, or clearing the search keyword.</p>
+      <button id="emptyResetBtn" class="primary-btn" type="button">Reset all filters</button>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p id="footerStats">Auto-updated daily via GitHub Actions · Unofficial Vinted CZ lookbook (no login required).</p>
+      <p class="footer-note">Listings come from Vinted CZ's connected pool (CZ, SK, PL, HR, SI, HU, RO). Availability &amp; prices may change between daily refreshes.</p>
+    </div>
+  </footer>
+
+  <!-- Quick-Inspect Lightbox -->
+  <div id="modalBackdrop" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button id="modalCloseBtn" class="modal-close" type="button" aria-label="Close preview">✕</button>
+      <div class="modal-media">
+        <img id="modalImg" src="" alt="" referrerpolicy="no-referrer" />
+      </div>
+      <div class="modal-body">
+        <div class="modal-meta-top">
+          <span id="modalBrand" class="modal-brand"></span>
+          <span id="modalAge" class="modal-age"></span>
+        </div>
+        <h2 id="modalTitle" class="modal-title"></h2>
+        <div class="modal-price-block">
+          <span id="modalPrice" class="modal-price"></span>
+          <span id="modalTotalPrice" class="modal-total"></span>
+        </div>
+        <dl class="modal-specs">
+          <div><dt>Favorites</dt><dd id="modalFavs"></dd></div>
+          <div><dt>Value Score</dt><dd id="modalValue"></dd></div>
+          <div><dt>Size</dt><dd id="modalSize"></dd></div>
+          <div><dt>Category</dt><dd id="modalCat"></dd></div>
+          <div><dt>Condition</dt><dd id="modalCond"></dd></div>
+          <div><dt>Seller</dt><dd id="modalSeller"></dd></div>
+        </dl>
+        <div class="modal-actions">
+          <a id="modalVintedLink" class="primary-btn" href="#" target="_blank" rel="noopener noreferrer">
+            Open on Vinted.cz ↗
+          </a>
+          <button id="modalSaveBtn" class="ghost-btn" type="button">Save to Shortlist</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

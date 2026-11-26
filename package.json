@@ -1,0 +1,17 @@
+{
+  "name": "vinted-cz-deals",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Daily-updated Vinted CZ Men's Clothing best-value lookbook (rolling 7 days, ranked by favorites & price) for GitHub Pages.",
+  "scripts": {
+    "update": "node scripts/update-deals.mjs",
+    "serve": "npx -y serve ."
+  },
+  "dependencies": {
+    "@googlarz/vinted-client": "^1.6.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,77 @@
+name: Daily Vinted CZ Update & Deploy
+
+on:
+  schedule:
+    # Runs daily at 06:00 UTC (07:00 CET / 08:00 CEST Prague time)
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    paths-ignore:
+      - "README.md"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages-and-update"
+  cancel-in-progress: false
+
+jobs:
+  update-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci || npm install
+
+      - name: Refresh Vinted CZ Men's Clothing deals
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        env:
+          VINTED_PROXY_URL: ${{ secrets.VINTED_PROXY_URL }}
+        run: npm run update
+
+      - name: Commit updated data if changed
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: |
+          if [ -n "$(git status --porcelain data/deals.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/deals.json
+            git commit -m "chore: daily Vinted CZ refresh ($(date -u +'%Y-%m-%d'))"
+            git push
+          else
+            echo "No changes to data/deals.json"
+          fi
+
+      - name: Prepare static Pages bundle
+        run: |
+          mkdir -p _site/data
+          cp index.html styles.css app.js _site/
+          cp data/deals.json _site/data/deals.json
+          touch _site/.nojekyll
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
